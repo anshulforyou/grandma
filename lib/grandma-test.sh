@@ -19,7 +19,7 @@ ASSEMBLE="$ENGINE/lib/assemble.sh"
 # scripts, and the generic prompts that run across all scopes.
 CORE=(lib/grandma-launch.sh lib/grandma-lib.sh lib/grandma-rehydrate.sh lib/grandma-session-end.sh \
       lib/grandma-save.sh lib/grandma-ingest.sh lib/grandma-review.sh lib/grandma-search.sh \
-      lib/grandma-update.sh lib/grandma-knit.sh lib/assemble.sh lib/grandma-peek.sh \
+      lib/grandma-update.sh lib/grandma-knit.sh lib/assemble.sh lib/grandma-peek.sh lib/grandma-gemini.sh \
       prompts/distiller.md prompts/onboard.md prompts/ingest.md prompts/new-scope.md \
       prompts/capture.md lib/grandma-watch.sh prompts/watch-digest.md prompts/watch-report.md \
       prompts/peek.md prompts/peek-rules.md lib/grandma-peek-engine.py lib/grandma-peek-rules.py)
