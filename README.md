@@ -195,6 +195,16 @@ Inside a sweater there are two tiers, and the difference matters:
 
 Anything that grows belongs in `log/`. Put an append-only file at the sweater root and it rides in every session from then on, which is how a memory home quietly becomes too large to load. If you have a flat `log.md`, move it: `mkdir -p acme/log && mv acme/log.md acme/log/2026-01-31.md`.
 
+### Run it in Gemini CLI
+
+```sh
+grandma gemini acme                 # same memory, same captures, in Gemini CLI
+grandma gemini acme billing-api     # starts in the project, its CLAUDE.md rides along
+grandma gemini acme -- -m <model>   # anything after -- goes to gemini
+```
+
+The memory goes in as a context file from a private temp folder that is deleted when the session ends, so nothing is written into your project or your Gemini config. Captures land in your memory repo as diffs, and the session is distilled when you leave, the same as in Claude Code. Onboard a new project and bind MCP servers from the Claude path for now.
+
 ### She learns while you work
 
 During a session, when something worth keeping comes up (a preference, a correction, a fact that changed, a lesson), grandma writes it to the right memory file and tells you in one line:
@@ -266,6 +276,7 @@ It reads memory the way grandma does, root memory files only, never `secrets/`. 
 ```text
 grandma                        pick a sweater, or describe a new one
 grandma <sweater> [project]      launch a remembered session
+grandma gemini <sweater> [project] the same session in Gemini CLI
 grandma init | doctor          setup and health checks
 grandma save <sweater> [project] distill a finished session into memory
 grandma review [sweater]         review what background distills proposed

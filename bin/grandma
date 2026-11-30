@@ -21,6 +21,7 @@
 #   grandma watch <start|status|...>   analysis campaigns over your sessions
 #   grandma knit <share|pull|list>     share a project's memory with a teammate
 #   grandma mcp <list|add|remove|strict> bind MCP servers to one sweater
+#   grandma gemini <sweater> [project] the same session, run in Gemini CLI
 #   grandma test [sweater]             verify the context-integrity invariants
 #   grandma doctor                     check dependencies and memory-home health
 #   grandma completions <bash|zsh|fish> print the shell tab-completion script
@@ -46,6 +47,7 @@ case "$sub" in
   watch)        shift; exec "$ENGINE/lib/grandma-watch.sh" "$@" ;;
   knit)         shift; exec "$ENGINE/lib/grandma-knit.sh" "$@" ;;
   mcp)          shift; exec "$ENGINE/lib/grandma-mcp.sh" "$@" ;;
+  gemini)       shift; exec "$ENGINE/lib/grandma-gemini.sh" "$@" ;;
   test)         shift; exec "$ENGINE/lib/grandma-test.sh" "$@" ;;
   completions)  shift; exec "$ENGINE/lib/grandma-completions.sh" "$@" ;;
   update)       shift; exec "$ENGINE/lib/grandma-update.sh" "$@" ;;

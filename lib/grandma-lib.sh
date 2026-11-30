@@ -245,7 +245,7 @@ scope_name_is_reserved() {
   q="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
   [[ -n "$q" ]] || return 0
   case "$q" in
-    init|save|review|search|peek|status|ingest|watch|knit|mcp|test|doctor|completions|update|version|help) return 0 ;;
+    init|save|review|search|peek|status|ingest|watch|knit|mcp|gemini|test|doctor|completions|update|version|help) return 0 ;;
     global|proposals|watches|templates) return 0 ;;
   esac
   return 1
@@ -324,6 +324,24 @@ list_scopes() {
 # text log (tool noise dropped, only text turns kept) that a headless model can read. Shared
 # by the end-of-session distiller and the pre-compaction checkpoint.
 extract_readable_transcript() {
+  # A Gemini CLI chat opens with a header line carrying sessionId and projectHash. Its turns are
+  # type user or gemini, a message can be written more than once as it streams (the last copy
+  # wins), and the first user turn is Gemini's own <session_context>, which holds the memory
+  # itself and is dropped so the distiller does not read the bundle back as something said.
+  if head -n1 "$1" 2>/dev/null | jq -e 'has("sessionId") and has("projectHash")' >/dev/null 2>&1; then
+    jq -r -s '
+      [ .[] | select(type=="object" and (.type=="user" or .type=="gemini") and .id != null) ]
+      | reduce .[] as $m ({order: [], by: {}};
+          (if .by[$m.id] == null then .order += [$m.id] else . end) | .by[$m.id] = $m)
+      | . as $r | $r.order[] | $r.by[.]
+      | (if .type=="gemini" then "ASSISTANT" else "USER" end) as $role
+      | (if (.content|type)=="string" then .content
+         else ([.content[]? | select(type=="object") | .text // empty
+                | select(startswith("<session_context>") | not)] | join("\n")) end) as $t
+      | if ($t|length)>0 then "\($role): \($t)\n" else empty end
+    ' "$1" > "$2"
+    return
+  fi
   jq -r '
     select(.type=="user" or .type=="assistant")
     | (.message.role // .type) as $role

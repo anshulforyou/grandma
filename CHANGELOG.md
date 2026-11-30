@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New: `grandma gemini <sweater> [project]` runs the same remembered session in Gemini CLI. The memory is written as GEMINI.md into a private temp folder (mode 700, removed when the session ends, including after a hang-up) and passed with `--include-directories`, so nothing lands in the project or in `~/.gemini`. Gemini rebuilds that context after it compresses the chat, so the memory survives compression. The memory home is a workspace directory too, so captures land as diffs exactly as they do in Claude Code. A known project starts in its folder and its CLAUDE.md rides along. On exit the session's own Gemini transcript is distilled and a review is offered. Not covered yet: onboarding a new project, sweater MCP servers, and the mid-task checkpoint, since Gemini's PreCompress hook cannot inject anything.
+
 - Fixed: installed hooks resolve the engine from `GRANDMA_ENGINE` or
   `$HOME/.grandma-engine` at runtime. The launcher exports its resolved engine directory.
   Installing replaces stale paths from other machines while preserving unrelated hooks.

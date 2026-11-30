@@ -26,7 +26,7 @@ source "$ENGINE/lib/grandma-lib.sh"
 
 # First-word candidates that are NOT sweaters: the reserved subcommands (keep in sync with
 # bin/grandma). A sweater whose name collides with one of these is shadowed, as documented.
-SUBCOMMANDS="init save review search peek status ingest watch knit mcp test doctor completions update version help"
+SUBCOMMANDS="init save review search peek status ingest watch knit mcp gemini test doctor completions update version help"
 WATCH_COMMANDS="start tick list status report finish notify-test install-agent"
 KNIT_COMMANDS="share pull list contacts install-agent uninstall-agent"
 MCP_COMMANDS="list add remove strict"
@@ -82,7 +82,7 @@ _grandma_complete() {
     COMPREPLY=( $(compgen -W "$(grandma completions __scopes 2>/dev/null)" -- "$cur") )
   elif [[ ${COMP_CWORD} -eq 2 ]]; then
     case "${COMP_WORDS[1]}" in
-      save|review|ingest|test|search)
+      save|review|ingest|test|search|gemini)
         COMPREPLY=( $(compgen -W "$(grandma completions __scopes 2>/dev/null)" -- "$cur") ) ;;
       peek)
         COMPREPLY=( $(compgen -W "$(grandma completions __peek_commands 2>/dev/null)" -- "$cur") ) ;;
@@ -95,6 +95,8 @@ _grandma_complete() {
       *)
         COMPREPLY=( $(compgen -W "$(grandma completions __projects "${COMP_WORDS[1]}" 2>/dev/null | cut -f1)" -- "$cur") ) ;;
     esac
+  elif [[ ${COMP_CWORD} -eq 3 && "${COMP_WORDS[1]}" == "gemini" ]]; then
+    COMPREPLY=( $(compgen -W "$(grandma completions __projects "${COMP_WORDS[2]}" 2>/dev/null | cut -f1)" -- "$cur") )
   elif [[ ${COMP_CWORD} -eq 3 && "${COMP_WORDS[1]}" == "knit" && "${COMP_WORDS[2]}" == "share" ]]; then
     COMPREPLY=( $(compgen -W "$(grandma completions __scopes 2>/dev/null)" -- "$cur") )
   elif [[ ${COMP_CWORD} -eq 4 && "${COMP_WORDS[1]}" == "knit" && "${COMP_WORDS[2]}" == "share" ]]; then
@@ -125,6 +127,14 @@ _grandma_complete() {
   elif (( CURRENT == 4 )) && [[ "${words[2]}" == "knit" && "${words[3]}" == "share" ]]; then
     scopes=(${(f)"$(grandma completions __scopes 2>/dev/null)"})
     compadd -a scopes
+  elif (( CURRENT == 4 )) && [[ "${words[2]}" == "gemini" ]]; then
+    lines=(${(f)"$(grandma completions __projects ${words[3]} 2>/dev/null)"})
+    local l
+    for l in $lines; do
+      toks+=("${l%%$'\t'*}")
+      descs+=("${l#*$'\t'}")
+    done
+    (( ${#toks} )) && compadd -d descs -a toks
   elif (( CURRENT == 5 )) && [[ "${words[2]}" == "knit" && "${words[3]}" == "share" ]]; then
     # `knit share <sweater> <project>`: the slot where completion earns its keep
     lines=(${(f)"$(grandma completions __projects ${words[4]} 2>/dev/null)"})
@@ -136,7 +146,7 @@ _grandma_complete() {
     (( ${#toks} )) && compadd -d descs -a toks
   elif (( CURRENT == 3 )); then
     case "${words[2]}" in
-      save|review|ingest|test|search)
+      save|review|ingest|test|search|gemini)
         scopes=(${(f)"$(grandma completions __scopes 2>/dev/null)"})
         compadd -a scopes ;;
       peek)
